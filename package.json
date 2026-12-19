@@ -1,0 +1,21 @@
+{
+  "name": "tacit-bip39",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone offline PWA for Tacit (TAC, SLIP-44 74617) BIP-39 key and address research",
+  "scripts": {
+    "build": "bun ./scripts/build.ts",
+    "test": "bun test ./test/tacit-bip39.test.ts",
+    "ipfs:smoke": "bun ./scripts/ipfs-smoke.ts"
+  },
+  "dependencies": {
+    "@noble/curves": "^1.9.7",
+    "@noble/hashes": "^1.8.0",
+    "@noble/post-quantum": "0.5.1",
+    "@scure/base": "^1.2.6",
+    "@scure/bip32": "1.7.0",
+    "@scure/bip39": "1.6.0",
+    "qr": "^0.7.2"
+  }
+}

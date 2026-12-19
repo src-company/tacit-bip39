@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tacit BIP-39 (v1/v2)</title>
+<link rel="icon" type="image/svg+xml" href="./tacit-logo.svg">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#E8E0CC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15130E" media="(prefers-color-scheme: dark)">
+<script>
+  try { var savedTheme = localStorage.getItem('tacit-bip39-theme'); if (savedTheme === 'dark' || savedTheme === 'light') document.documentElement.dataset.theme = savedTheme } catch {}
+</script>
+<style>
+  @font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-display: swap; src: url(data:font/woff2;base64,__FONT_IBM_MONO_400__) format('woff2'); }
+  @font-face { font-family: 'IBM Plex Mono'; font-weight: 500; font-display: swap; src: url(data:font/woff2;base64,__FONT_IBM_MONO_500__) format('woff2'); }
+  @font-face { font-family: 'Instrument Serif'; font-weight: 400; font-display: swap; src: url(data:font/woff2;base64,__FONT_INSTRUMENT_SERIF_400__) format('woff2'); }
+  @font-face { font-family: 'Instrument Serif'; font-weight: 400; font-style: italic; font-display: swap; src: url(data:font/woff2;base64,__FONT_INSTRUMENT_SERIF_400I__) format('woff2'); }
+  @font-face { font-family: 'Schibsted Grotesk'; font-weight: 400 600; font-display: swap; src: url(data:font/woff2;base64,__FONT_SCHIBSTED_GROTESK__) format('woff2'); }
+  :root {
+    --paper: #E8E0CC; --card: #F2EBD4; --field: #FAF6EA;
+    --ink: #1A1A1A; --mute: #625C4F; --faint: #807A68;
+    --hair: rgba(26,26,26,.16); --hair-2: rgba(26,26,26,.34); --line-strong: #8f846f;
+    --orange: #f7931a; --ok: #0a7234; --err: #b8341d;
+    --danger-bg: rgba(184,52,29,.10); --danger-line: rgba(184,52,29,.55);
+    --qr-bg: #FAF6EA; --qr-fg: #1A1A1A;
+    --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --serif: 'Instrument Serif', Georgia, serif;
+    --sans: 'Schibsted Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #15130E; --card: #1F1C15; --field: #191711;
+      --ink: #EDE5CF; --mute: #A39B85; --faint: #8A8470;
+      --hair: rgba(237,229,207,.16); --hair-2: rgba(237,229,207,.34); --line-strong: #8f8672;
+      --ok: #8fcf9a; --err: #f08a6c;
+      --danger-bg: rgba(240,138,108,.12); --danger-line: rgba(240,138,108,.55);
+      --qr-bg: #15130E; --qr-fg: #EDE5CF;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #15130E; --card: #1F1C15; --field: #191711;
+    --ink: #EDE5CF; --mute: #A39B85; --faint: #8A8470;
+    --hair: rgba(237,229,207,.16); --hair-2: rgba(237,229,207,.34); --line-strong: #8f8672;
+    --ok: #8fcf9a; --err: #f08a6c;
+    --danger-bg: rgba(240,138,108,.12); --danger-line: rgba(240,138,108,.55);
+    --qr-bg: #15130E; --qr-fg: #EDE5CF;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  html.modal-open, html.modal-open body { overflow: hidden; }
+  html.modal-open .topbar { position: fixed; top: 0; left: 0; right: 0; }
+  html.modal-open body { padding-top: var(--topbar-h, 55px); }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); }
+  body { font: 14px/1.55 var(--sans); background-image: radial-gradient(var(--hair) 1px, transparent 1px); background-size: 24px 24px; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  code, td, input[readonly], textarea { font-family: var(--mono); }
+  code { background: var(--field); border: 1px solid var(--hair); padding: 1px 4px; border-radius: 4px; font-size: .92em; overflow-wrap: anywhere; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 16px 20px 48px; }
+
+  /* header */
+  .topbar { position: sticky; top: 0; z-index: 40; width: 100%; border-bottom: 1px solid var(--hair-2); background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(10px); box-shadow: 0 8px 20px -18px rgba(0,0,0,.45); }
+  .topbar-inner { max-width: 1120px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 31px/1 var(--serif); color: var(--ink); }
+  .brand a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+  .brand .tk { width: 30px; height: 30px; flex: none; display: block; }
+  .brand-title { font: italic 400 31px/1 var(--serif); letter-spacing: -.01em; }
+  .pill { font: 500 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 999px; padding: 4px 7px; background: var(--field); }
+  .top-controls { display: flex; gap: 6px; flex: none; align-items: center; }
+  .icon-btn { width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); color: var(--ink); text-decoration: none; transition: background-color .14s ease, border-color .14s ease, color .14s ease; }
+  .icon-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-btn:hover { background: var(--field); border-color: var(--orange); }
+  [data-global-lock][aria-pressed="false"] { border-color: var(--orange); color: var(--orange); background: color-mix(in srgb, var(--orange) 10%, var(--card)); }
+  .lede { color: var(--ink); margin: 2px 0 12px; max-width: 900px; font-size: 16px; line-height: 1.5; font-weight: 400; }
+
+  /* warnings: all red */
+  .warning { background: var(--danger-bg); border: 1px solid var(--danger-line); border-left: 4px solid var(--err); color: var(--err); border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 13px; line-height: 1.5; }
+  .warning strong { color: var(--err); }
+  .warning-hero { text-align: center; padding: 14px 18px; }
+  .warning-title { display: block; font-size: 18px; line-height: 1.25; margin-bottom: 5px; }
+  .warning-body { margin: 0 auto; max-width: 760px; font-size: 14.5px; line-height: 1.45; }
+  .warn-inline { color: var(--err); font-size: 11px; margin-top: 4px; font-weight: 500; }
+  .warn-inline.warn-slot { min-height: 17px; }
+  .warn-inline strong { color: var(--err); }
+  #mnStatus { min-height: 20px; }
+  #suiteInfoV1, #suiteInfoV2 { min-height: 54px; }
+
+  /* sections */
+  .panel { background: var(--card); border: 1px solid var(--hair-2); border-radius: 10px; padding: 16px 20px; margin-top: 14px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; padding: 0 0 7px; border-bottom: 1px solid var(--hair); }
+  .panel-head h2 { font: 600 13.5px/1.3 var(--sans); letter-spacing: .02em; margin: 0; text-transform: uppercase; }
+  .icon-btn.section-lock, .icon-btn.lock-inline { width: 30px; height: 30px; }
+  .icon-btn.section-lock svg, .icon-btn.lock-inline svg { width: 14px; height: 14px; }
+  .panel-sub { color: var(--mute); font-size: 13px; margin: -4px 0 12px; }
+  .info { background: var(--field); border: 1px solid var(--hair); border-radius: 7px; padding: 9px 12px; margin: 8px 0 0; color: var(--mute); font-size: 12.5px; line-height: 1.5; }
+  .info strong { color: var(--ink); }
+  .spec-note { border-left: 3px solid var(--orange); }
+  .key-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; margin: 10px 0 8px; }
+  .key-head h3 { font: 500 11px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--mute); margin: 0 0 4px; }
+
+  /* definitions */
+  .defs { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mute); }
+  .defs dt { color: var(--ink); font: 500 11px/1.6 var(--mono); text-transform: uppercase; letter-spacing: .03em; }
+  .defs dd { margin: 0; }
+  .defs b { color: var(--ink); font-weight: 500; }
+
+  /* forms */
+  .form-row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 10px; }
+  .form-row > label { text-align: right; padding-top: 6px; color: var(--mute); font: 500 10.5px/1.35 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+  .form-row > .control { min-width: 0; }
+  .pass-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .strength { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: var(--mute); font: 500 10.5px/1.3 var(--mono); letter-spacing: .03em; text-transform: uppercase; }
+  .strength-track { flex: 1; max-width: 190px; height: 5px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--field); overflow: hidden; }
+  .strength-track i { display: block; height: 100%; width: 0; background: var(--err); transition: width .15s ease; }
+  .strength[data-level="1"] .strength-track i { background: var(--err); }
+  .strength[data-level="2"] .strength-track i { background: #c77b16; }
+  .strength[data-level="3"] .strength-track i { background: var(--ok); }
+  .strength[data-level="4"] .strength-track i { background: var(--ok); }
+  textarea, input, select { width: 100%; padding: 7px 10px; font: 12.5px/1.45 var(--mono); border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink); background: var(--field); transition: background-color .14s ease, border-color .14s ease, color .14s ease; }
+  textarea { resize: vertical; min-height: 48px; }
+  textarea:disabled { cursor: not-allowed; }
+  input[readonly] { background: var(--field); color: var(--ink); border-color: var(--line-strong); }
+  select option { background: var(--field); color: var(--ink); }
+  ::placeholder { color: var(--faint); opacity: 1; }
+  input.narrow, select.narrow { width: auto; min-width: 128px; max-width: 100%; }
+  input:focus, textarea:focus, select:focus { border-color: var(--orange); outline: 0; box-shadow: 0 0 0 2px color-mix(in srgb, var(--orange) 30%, transparent); }
+  button { padding: 7px 12px; font-family: var(--sans); font-size: 12.5px; border-radius: 7px; cursor: pointer; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); transition: background-color .14s ease, border-color .14s ease, color .14s ease; }
+  button:hover { background: var(--field); border-color: var(--orange); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--orange); border-color: var(--orange); color: #1A1A1A; font-weight: 600; }
+  button.primary:hover { background: color-mix(in srgb, var(--orange) 85%, #fff); border-color: var(--orange); }
+  .btn-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .valid { color: var(--ok); } .invalid { color: var(--err); } .muted { color: var(--mute); }
+  .masked { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: 0 0 11px var(--ink), 0 0 6px var(--ink); user-select: none; -webkit-user-select: none; }
+  textarea.masked { pointer-events: none; opacity: 1; }
+
+  /* tabs and tables */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line-strong); margin: 0 0 8px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid var(--line-strong); border-right: 0; border-bottom: 0; border-radius: 0; background: var(--field); color: var(--ink); padding: 9px 14px; margin: 0; font-size: 13px; font-weight: 500; }
+  .tabs button:first-child { border-radius: 8px 0 0 0; }
+  .tabs button:last-child { border-right: 1px solid var(--line-strong); }
+  .tabs button.active { background: var(--field); color: var(--ink); box-shadow: inset 0 -3px 0 var(--orange); font-weight: 600; }
+  .tabs button:not(.active) { color: var(--mute); background: var(--card); }
+  .tabs button:not(.active):hover { background: var(--field); color: var(--ink); }
+  .tabs.sub { margin: 2px 0 8px; }
+  .tabs.sub button { padding: 7px 11px; font-size: 12px; }
+  #derivedTabs { margin-bottom: 0; }
+  #derivedTabs button { padding: 10px 15px; font-size: 13px; }
+  #derivedWrap > h3, #derivedWrap > .info, #derivedWrap > .key-head, #derivedWrap > .alt-controls { margin-left: 2px; margin-right: 2px; }
+  #derivedTabs + #derivedWrap { border-top: 0; border-radius: 0 8px 8px 8px; }
+  #derivedWrap > h3 { font: 500 10.5px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--mute); margin: 10px 0 5px; }
+  .table-wrap { display: block; width: 100%; max-width: 100%; min-height: 120px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--field); scrollbar-width: thin; scrollbar-gutter: stable; padding: 10px 12px; }
+  .table-wrap:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .table-wrap table { min-width: max-content; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  th, td { border: 1px solid var(--hair); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--card); font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; color: var(--mute); font-weight: 500; }
+  td { min-width: 96px; max-width: 280px; word-break: break-word; }
+  td:first-child, th:first-child { min-width: 150px; max-width: 200px; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: color-mix(in srgb, var(--card) 45%, transparent); }
+  tbody tr:hover { background: color-mix(in srgb, var(--orange) 7%, var(--field)); }
+  details.longval summary { cursor: pointer; color: var(--mute); max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); }
+  details.longval[open] summary { white-space: normal; word-break: break-all; color: var(--ink); }
+  details.longval span { display: block; margin-top: 4px; word-break: break-all; }
+  .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--hair); font: 500 10.5px/1.4 var(--mono); color: var(--mute); }
+  .pager.pager-top { margin: 0 0 10px; padding: 0 0 8px; border-top: 0; border-bottom: 1px solid var(--hair); }
+  #indexRangeInfo { margin: 0 0 10px; }
+  .pager-total { color: var(--ink); }
+  .pager-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .pager-controls label { display: inline-flex; align-items: center; gap: 5px; text-transform: uppercase; letter-spacing: .04em; }
+  .pager-controls input, .pager-controls select { width: auto; min-width: 64px; padding: 4px 6px; }
+  .pager-controls input[data-pager-input] { width: 96px; }
+  .pager-controls button { padding: 5px 8px; }
+  .step-btn { min-width: 30px; font-family: var(--mono); font-size: 12px; }
+  .addr-cell { display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
+  .inspect-btn { flex: none; width: 20px; height: 20px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--faint); }
+  .inspect-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .inspect-btn:hover, .inspect-btn:focus-visible { color: var(--orange); border-color: var(--hair-2); background: var(--field); outline: 0; }
+  .shortval { font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1px dotted var(--hair-2); padding: 0; text-align: left; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
+  .shortval:hover, .shortval:focus-visible { color: var(--orange); border-bottom-color: var(--orange); outline: 0; }
+
+  /* alt controls and inspector */
+  .alt-controls { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0; }
+  .alt-controls label { display: inline-flex; align-items: center; gap: 6px; color: var(--mute); font: 500 10.5px/1.35 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+  .alt-controls select { width: auto; min-width: 120px; text-transform: none; letter-spacing: 0; }
+  .ok { color: var(--ok); } .bad { color: var(--err); } .dim { color: var(--faint); }
+  .insp-backdrop { position: fixed; top: var(--topbar-h, 55px); left: 0; right: 0; bottom: 0; z-index: 25; background: rgba(10,10,10,.52); backdrop-filter: blur(3px); }
+  dialog.modal { display: none; position: fixed; top: calc(var(--topbar-h, 55px) + 12px); left: 50%; transform: translateX(-50%); z-index: 30; width: min(1040px, calc(100% - 24px)); max-height: calc(100dvh - var(--topbar-h, 55px) - 24px); overflow: auto; margin: 0; padding: 0; border: 1px solid var(--hair-2); border-radius: 12px; background: var(--card); color: var(--ink); box-shadow: 0 24px 70px -24px rgba(0,0,0,.65); }
+  dialog.modal[open] { display: block; }
+  .modal-head { position: sticky; top: 0; z-index: 4; background: var(--card); padding: 14px 22px 12px; margin: 0; border-bottom: 1px solid var(--hair); display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+  .modal-head h3 { margin: 0; font: italic 400 26px/1.1 var(--serif); color: var(--ink); }
+  .modal-body { padding: 16px 22px 22px; }
+  .insp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 5px; font: 500 10.5px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--mute); }
+  .type-badge { color: var(--ink); font-weight: 500; }
+  .mode-badge { color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, var(--field)); border: 1px solid color-mix(in srgb, var(--orange) 45%, transparent); border-radius: 999px; padding: 1px 7px; font-size: 9.5px; letter-spacing: .04em; }
+  .spec-ref { color: var(--faint); }
+  .spec-ref::before { content: '· '; color: var(--faint); }
+  .modal-actions { display: flex; gap: 8px; flex: none; align-items: center; }
+  #inspectQrBtn[aria-pressed="true"] { border-color: var(--orange); color: var(--orange); background: color-mix(in srgb, var(--orange) 10%, var(--card)); }
+  #inspectQrBtn svg path { fill: currentColor; stroke: none; }
+  .insp-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start; margin-bottom: 16px; }
+  .insp-hero.no-qr { grid-template-columns: minmax(0, 1fr); }
+  .insp-side { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .insp-formats { padding: 10px 12px; border: 1px solid var(--hair-2); border-radius: 8px; background: var(--field); }
+  .fmt-head { font: 500 10px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--mute); margin-bottom: 7px; }
+  .fmt-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fmt-btn { padding: 5px 10px; font: 500 11.5px/1.25 var(--mono); border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); }
+  .fmt-btn:hover { border-color: var(--orange); background: var(--paper); }
+  .fmt-btn.active { background: var(--orange); border-color: var(--orange); color: #1A1A1A; font-weight: 600; }
+  .qr-panel { width: 210px; flex: none; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 10px; border: 1px solid var(--hair-2); border-radius: 9px; background: var(--field); }
+  .qr-box { width: 100%; aspect-ratio: 1; background: var(--qr-bg); padding: 4px; border: 1px solid var(--hair); border-radius: 6px; }
+  .qr-box svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
+  .qr-meta { font: 11px/1.45 var(--mono); color: var(--ink); word-break: break-word; }
+  .qr-meta > div + div { margin-top: 3px; }
+  .insp-input-group { display: flex; flex-direction: column; gap: 5px; }
+  .insp-input-group > label { color: var(--mute); font: 500 10.5px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+  .insp-input-group textarea { min-height: 76px; font-size: 12.5px; line-height: 1.45; padding: 9px 11px; }
+  .modal .btn-row button { font-size: 11.5px; padding: 5px 9px; }
+  .insp { font-size: 12.5px; border: 1px solid var(--hair-2); border-radius: 9px; background: var(--field); overflow: hidden; }
+  .insp:empty { display: none; }
+  .insp > .dim { padding: 14px 16px; }
+  .insp-layers { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; padding: 10px 14px; background: var(--card); border-bottom: 1px solid var(--hair-2); }
+  .insp-layer { display: inline-flex; flex-direction: column; gap: 1px; padding: 5px 9px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--field); min-width: 78px; }
+  .insp-layer .lk { font: 500 9px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--faint); }
+  .insp-layer .lv { font: 500 11.5px/1.3 var(--mono); color: var(--ink); word-break: break-word; }
+  .insp-layer.ok { border-color: color-mix(in srgb, var(--ok) 55%, var(--line-strong)); }
+  .insp-layer.bad { border-color: var(--danger-line); background: var(--danger-bg); }
+  .insp-layer.bad .lv { color: var(--err); }
+  .insp-layer.dim { border-style: dashed; }
+  .insp-row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; padding: 9px 14px; border-bottom: 1px solid var(--hair); }
+  .insp-row:last-child { border-bottom: 0; }
+  .insp-row:nth-child(even) { background: color-mix(in srgb, var(--card) 42%, transparent); }
+  .insp-row .k { color: var(--faint); font: 500 10.5px/1.5 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+  .insp-row .v { min-width: 0; word-break: break-all; font: 12.5px/1.5 var(--mono); color: var(--ink); }
+  .insp-sep { margin: 0; padding: 9px 14px 7px; border-top: 2px solid var(--line-strong); border-bottom: 1px solid var(--hair); background: var(--card); color: var(--mute); font: 500 10.5px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+  .insp-alert { margin: 10px 14px 14px; padding: 10px 12px; border: 1px solid var(--danger-line); border-left: 4px solid var(--err); border-radius: 7px; background: var(--danger-bg); color: var(--err); font: 500 12px/1.45 var(--mono); }
+
+  /* footer */
+  .site-footer { margin-top: 28px; padding: 18px 0 0; border-top: 1px solid var(--hair-2); color: var(--mute); font-size: 11.5px; }
+  .footer-grid { display: grid; grid-template-columns: 1.4fr .8fr .8fr 1fr; gap: 16px 24px; }
+  .footer-repo { display: inline-block; color: var(--ink); font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+  .footer-note { margin: 7px 0 0; color: var(--err); font: 500 10.5px/1.45 var(--mono); }
+  .footer-col h3 { margin: 0 0 7px; color: var(--ink); font: 500 10px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+  .footer-col li { line-height: 1.35; }
+  .footer-col a { color: var(--mute); text-decoration-color: var(--hair-2); }
+  .footer-col a:hover, .footer-repo:hover { color: var(--orange); }
+
+  /* PWA update bar */
+  .update-bar { position: fixed; top: calc(var(--topbar-h, 55px) + 8px); left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); background: var(--card); color: var(--ink); border: 1px solid var(--orange); border-radius: 999px; box-shadow: 0 10px 28px -12px rgba(0,0,0,.45); padding: 7px 14px; display: flex; gap: 10px; align-items: center; justify-content: center; font-size: 12.5px; z-index: 45; }
+  .update-bar button { background: var(--orange); border-color: var(--orange); color: #1A1A1A; font-weight: 600; padding: 5px 11px; border-radius: 999px; }
+  /* visibility helpers (after component display rules) */
+  [hidden], #inspectExamples[hidden], .icon-btn[hidden], .qr-panel[hidden], .update-bar[hidden], .insp-backdrop[hidden], .insp-formats[hidden] { display: none; }
+  .warn-inline.warn-slot[hidden] { display: block; visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (display-mode: standalone) { #installBtn { display: none !important; } }
+
+  @media (max-width: 720px) {
+    .container { padding: 10px 12px 36px; }
+    .topbar-inner { padding: 8px 12px; }
+    .brand, .brand-title { font-size: 24px; }
+    .brand .tk { width: 24px; height: 24px; }
+    .lede { font-size: 14px; margin-bottom: 10px; }
+    .warning-title { font-size: 16px; }
+    .warning-body { font-size: 13.5px; }
+    .form-row { grid-template-columns: 1fr; gap: 3px; }
+    .form-row > label { text-align: left; padding: 0; }
+    textarea, input, select { font-size: 16px; padding: 7px 9px; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { flex: none; }
+    .tabs.sub { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+    .btn-row button { flex: 1 1 auto; }
+    .alt-controls label { flex: 1 1 100%; justify-content: space-between; }
+    .alt-controls select { flex: 1; }
+    th, td { padding: 4px 5px; font-size: 10.5px; }
+    th { white-space: normal; min-width: 92px; }
+    .table-wrap { scrollbar-gutter: auto; padding: 8px; }
+    td:first-child, th:first-child { min-width: 105px; max-width: 135px; white-space: normal; word-break: break-word; }
+    details.longval summary { max-width: 170px; }
+    .pass-pair { grid-template-columns: 1fr; }
+    .defs { grid-template-columns: 1fr; gap: 1px; }
+    .defs dd { margin-bottom: 6px; }
+    .insp-backdrop { top: var(--topbar-h, 49px); }
+    dialog.modal { top: calc(var(--topbar-h, 49px) + 8px); width: calc(100% - 12px); max-height: calc(100dvh - var(--topbar-h, 49px) - 16px); }
+    .modal-head { padding: 12px 14px 10px; gap: 8px; }
+    .modal-body { padding: 12px 14px 16px; }
+    .insp-hero { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+    .qr-panel { width: 100%; flex-direction: row; align-items: center; }
+    .qr-box { width: 132px; flex: none; }
+    .insp-row { grid-template-columns: 1fr; gap: 3px; padding: 8px 12px; }
+    .update-bar { top: calc(var(--topbar-h, 49px) + 6px); border-radius: 12px; flex-wrap: wrap; text-align: center; padding: 8px 12px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+    .footer-brand { grid-column: 1 / -1; }
+  }
+  @media (max-width: 380px) {
+    .brand, .brand-title { font-size: 21px; }
+    .pill { font-size: 9px; padding: 3px 6px; }
+    .icon-btn { width: 32px; height: 32px; }
+  }
+  @media (max-height: 560px) {
+    dialog.modal { top: calc(var(--topbar-h, 49px) + 6px); max-height: calc(100dvh - var(--topbar-h, 49px) - 12px); }
+    .qr-panel { width: 164px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <h1 class="brand">
+      <a href="#" aria-label="Tacit BIP-39 v1 and v2">
+        <img class="tk" src="./tacit-logo.svg" alt="" width="30" height="30">
+        <span class="brand-title">Tacit BIP-39</span>
+      </a>
+      <span class="pill">v1 / v2</span>
+    </h1>
+    <div class="top-controls">
+      <button id="inspectBtn" class="icon-btn" type="button" aria-label="Inspect address or CID" title="Inspect address or CID">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      </button>
+      <button id="globalLockBtn" class="icon-btn" type="button" data-global-lock aria-label="Lock all secrets" title="Lock all secrets" aria-pressed="false"></button>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
+      <button id="installBtn" class="icon-btn" type="button" aria-label="Install app" title="Install app" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="container">
+
+  <p class="lede">Deterministic Tacit v1 and Starfish V2 / Pool v2 keys, addresses, and encodings from a BIP-39 mnemonic.</p>
+
+  <section class="panel" aria-labelledby="defsTitle">
+    <div class="panel-head"><h2 id="defsTitle">Definitions</h2></div>
+    <dl class="defs">
+      <dt>BIP-39</dt><dd>Mnemonic + optional passphrase → 64B seed (PBKDF2-HMAC-SHA512, NFKD, 2048 rounds). Invalid mnemonics and mismatched passphrases derive nothing.</dd>
+      <dt>BIP-32 hardened (')</dt><dd>Adds <code>2^31</code> to each child index. Every level is hardened for PQ isolation; account xpub cannot derive hardened children.</dd>
+      <dt>Path</dt><dd><code>m / 44' / 74617' / account' / suite' / index'</code> (SLIP-44 <code>74617</code>, Suite <code>0'</code> v1, <code>1'</code> Starfish V2 + Pool v2).</dd>
+      <dt>Address vs ID vs Key</dt><dd><b>Full Address</b> = payable wire format (<code>tacit1…</code>, <code>bp1…</code>, <code>sp1q…</code>, <code>bc1q…</code>, <code>0x…</code>, 1,254B <code>tacit2:</code>/<code>tacitp2:</code>). <b>Address ID</b> = 32B lookup hash (<code>tacit2:&lt;64 hex&gt;</code>, <code>tacitp2:&lt;64 hex&gt;</code>; unauthenticated, resolve Full Address before paying). <b>Raw Key</b> = pubkey or private secret (not an address). <b>Digest / Inline CID</b> = research CIDv1 lookup hash or identity-wrapped payload.</dd>
+      <dt>OOR</dt><dd><code>account'</code> and <code>index'</code>: <code>0..2147483647</code> (<code>2^31-1</code>). Page size: <code>10</code>, <code>25</code>, <code>50</code>, or <code>100</code>. Out-of-range inputs are flagged and clamped.</dd>
+      <dt>Entropy (12 vs 24)</dt><dd>PBKDF2-HMAC-SHA512 (512b) and BIP-32 HMAC-SHA512 preserve all 256 bits from 24 words (none lost). 12 words (128-bit) ≈ 24 words only for classical secp256k1 (v1/BTC/EVM, ~128-bit Pollard's rho cap). For post-quantum Tacit v2 and Grover search (12→~64b, 18→~96b, 24→~128b), prefer 24 words; 18+ words (192-bit+) aligns with ML-KEM-768.</dd>
+    </dl>
+  </section>
+
+  <div class="warning warning-hero" role="alert">
+    <strong class="warning-title">Unaudited research tool. DO NOT USE THIS TOOL FOR REAL FUNDS.</strong>
+    <p class="warning-body">Mnemonic, passphrase, seed, xprv/xpub, and private keys are bearer secrets: never share or publish them.</p>
+  </div>
+
+  <section class="panel" aria-labelledby="mnemonicTitle">
+    <div class="panel-head"><h2 id="mnemonicTitle">Mnemonic</h2></div>
+    <div class="form-row">
+      <label for="genWords">Generate random mnemonic</label>
+      <div class="control btn-row">
+        <select id="genWords" class="narrow">
+          <option value="128">12 words (128-bit, test/legacy)</option>
+          <option value="160">15 words (160-bit)</option>
+          <option value="192">18 words (192-bit)</option>
+          <option value="224">21 words (224-bit)</option>
+          <option value="256" selected>24 words (256-bit, recommended for PQ)</option>
+        </select>
+        <button id="generate" class="primary" type="button">Generate</button>
+        <button id="testvec" type="button">Test vector</button>
+        <button id="testLockBtn" class="icon-btn lock-inline" type="button" data-global-lock aria-label="Lock all secrets" title="Lock all secrets" aria-pressed="false"></button>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="mnemonic">BIP-39 mnemonic</label>
+      <div class="control">
+        <textarea id="mnemonic" spellcheck="false" autocomplete="off">abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about</textarea>
+        <div id="mnStatus" class="muted" style="margin-top:4px" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="passphrase">BIP-39 passphrase (recommended)</label>
+      <div class="control">
+        <div class="pass-pair">
+          <input type="password" id="passphrase" autocomplete="off" placeholder="Passphrase">
+          <input type="password" id="passphrase2" autocomplete="off" placeholder="Confirm passphrase">
+        </div>
+        <div class="strength" aria-live="polite"><span id="passStrengthLabel">Strength: none</span><span class="strength-track" aria-hidden="true"><i id="passStrengthBar"></i></span></div>
+        <div id="passphraseWarning" class="warn-inline warn-slot" role="alert" hidden></div>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="seed">BIP-39 seed (64B)</label>
+      <div class="control"><input type="text" id="seed" readonly><div class="warn-inline"><strong>Secret:</strong> controls all derived keys.</div></div>
+    </div>
+    <div class="form-row">
+      <label for="xprv">BIP-32 root key (xprv)</label>
+      <div class="control"><input type="text" id="xprv" readonly><div class="warn-inline"><strong>Secret:</strong> controls all accounts and suites.</div></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="derivationTitle">
+    <div class="panel-head"><h2 id="derivationTitle">Derivation Path</h2><button type="button" class="icon-btn section-lock" data-global-lock aria-label="Lock all secrets" title="Lock all secrets" aria-pressed="false"></button></div>
+    <p class="panel-sub">Research Tacit HD profile (pre-standardization). Account and suite are fixed per identity; index selects keys inside that identity.</p>
+    <div class="form-row">
+      <label for="accountNum">Account (0..2147483647)</label>
+      <div class="control">
+        <input type="number" class="narrow" id="accountNum" min="0" max="2147483647" step="1" value="0">
+        <div id="pathWarning" class="warn-inline warn-slot" role="alert" hidden></div>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="suiteSel">Key suite</label>
+      <div class="control">
+        <select id="suiteSel" class="narrow">
+          <option value="0">0' Tacit v1 (classical)</option>
+          <option value="1" selected>1' Starfish V2 / Pool v2 (post-quantum, recommended)</option>
+        </select>
+        <div class="info spec-note" id="suiteInfoV1" style="display:none"><strong>Suite 0' · v1.</strong> Hardened root <code>k</code> (32B secp256k1), reused across BTC, EVM confidential, derived EVM account, shield pool, and chain lanes. Classical, not post-quantum. Specs: <code>HD.md §4</code>, <code>KEYS.md §6-7</code>.</div>
+        <div class="info spec-note" id="suiteInfoV2"><strong>Suite 1' · Starfish V2 + Pool v2.</strong> Hardened root <code>r</code> → <code>v2Seed</code>. Both families share this suite/seed and separate via <code>tacit-v2-*</code> / <code>tacit-pool-v2-*</code> HMAC labels. Post-quantum ML-KEM-768; box keys stay on <code>v2Seed</code>. Specs: <code>HD.md §5</code>, <code>KEYS.md §4/§7</code>.</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="acctXprv">Account xprv</label>
+      <div class="control"><input type="text" id="acctXprv" readonly><div class="warn-inline"><strong>Secret:</strong> controls all keys in this account and both suites.</div></div>
+    </div>
+    <div class="form-row">
+      <label for="acctXpub">Account xpub</label>
+      <div class="control"><input type="text" id="acctXpub" readonly><div class="warn-inline"><strong>Privacy risk:</strong> exposes the account public key; hardened child keys are not derivable from it.</div></div>
+    </div>
+    <div class="form-row">
+      <label for="pathPreview">BIP-32 derivation path</label>
+      <div class="control"><input type="text" id="pathPreview" readonly></div>
+    </div>
+    <div class="form-row">
+      <label for="indexStart">Start index i (0..2147483647)</label>
+      <div class="control">
+        <input type="number" class="narrow" id="indexStart" min="0" max="2147483647" step="1" value="0">
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="derivedPanel" aria-labelledby="derivedTitle">
+    <div class="panel-head"><h2 id="derivedTitle">Derived Keys &amp; Addresses</h2><button type="button" class="icon-btn section-lock" data-global-lock aria-label="Lock all secrets" title="Lock all secrets" aria-pressed="false"></button></div>
+    <div class="info spec-note" id="indexRangeInfo">Deterministic hardened range (start <code>i</code> + rows per page) over <code>0..2147483647</code>.</div>
+    <div class="pager pager-top" id="derivedPagerTop" data-pager>
+      <div class="pager-total" data-pager-total aria-live="polite"></div>
+      <div class="pager-controls">
+        <button type="button" class="step-btn" data-pager-action="prev100" aria-label="Previous 100 pages" title="Previous 100 pages">&laquo;</button>
+        <button type="button" class="step-btn" data-pager-action="prev10" aria-label="Previous 10 pages" title="Previous 10 pages">&lsaquo;10</button>
+        <button type="button" class="step-btn" data-pager-action="prev" aria-label="Previous page" title="Previous page">&lsaquo;</button>
+        <label for="pageInputTop">Page <input id="pageInputTop" data-pager-input type="number" min="1" value="1"> / <span data-pager-pages>1</span></label>
+        <button type="button" class="step-btn" data-pager-action="next" aria-label="Next page" title="Next page">&rsaquo;</button>
+        <button type="button" class="step-btn" data-pager-action="next10" aria-label="Next 10 pages" title="Next 10 pages">10&rsaquo;</button>
+        <button type="button" class="step-btn" data-pager-action="next100" aria-label="Next 100 pages" title="Next 100 pages">&raquo;</button>
+        <label for="pageSizeTop">Rows <select id="pageSizeTop" data-pager-size><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></label>
+      </div>
+    </div>
+    <div class="tabs sub" id="derivedTabs"></div>
+    <div class="table-wrap" id="derivedWrap" tabindex="0" role="region" aria-label="Derived keys and addresses (scroll horizontally)"></div>
+    <div class="pager" id="derivedPager" data-pager>
+      <div id="derivedTotal" class="pager-total" data-pager-total aria-live="polite"></div>
+      <div class="pager-controls">
+        <button id="pagePrev100" type="button" class="step-btn" data-pager-action="prev100" aria-label="Previous 100 pages" title="Previous 100 pages">&laquo;</button>
+        <button id="pagePrev10" type="button" class="step-btn" data-pager-action="prev10" aria-label="Previous 10 pages" title="Previous 10 pages">&lsaquo;10</button>
+        <button id="pagePrev" type="button" class="step-btn" data-pager-action="prev" aria-label="Previous page" title="Previous page">&lsaquo;</button>
+        <label for="pageInput">Page <input id="pageInput" data-pager-input type="number" min="1" value="1"> / <span id="pageTotal" data-pager-pages>1</span></label>
+        <button id="pageNext" type="button" class="step-btn" data-pager-action="next" aria-label="Next page" title="Next page">&rsaquo;</button>
+        <button id="pageNext10" type="button" class="step-btn" data-pager-action="next10" aria-label="Next 10 pages" title="Next 10 pages">10&rsaquo;</button>
+        <button id="pageNext100" type="button" class="step-btn" data-pager-action="next100" aria-label="Next 100 pages" title="Next 100 pages">&raquo;</button>
+        <label for="pageSize">Rows <select id="pageSize" data-pager-size><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></label>
+      </div>
+    </div>
+  </section>
+
+  <div id="inspectBackdrop" class="insp-backdrop" hidden></div>
+  <dialog id="inspectModal" class="modal" aria-labelledby="inspectTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="inspectTitle">Inspector</h3>
+        <div id="inspMeta" class="insp-meta"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="inspectQrBtn" class="icon-btn modal-close" type="button" aria-label="Show or hide QR code" aria-pressed="true" title="Show / hide QR code">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z"/></svg>
+        </button>
+        <button id="inspectClose" class="icon-btn modal-close" type="button" aria-label="Close inspector" title="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="insp-hero">
+        <div class="insp-side">
+          <div id="inspFormats" class="insp-formats" hidden></div>
+          <div class="insp-input-group">
+            <label for="addrIn">Address / CID / CAR</label>
+            <textarea id="addrIn" spellcheck="false" autocomplete="off"
+              placeholder="tacit1… / bp1… / sp1q… / bc1q… / 0x… / tacit2:… / tacitp2:… / tacit2b… / bare CID / car:… / st:eth:…"></textarea>
+            <div id="inspectExamples" class="btn-row" style="margin-top:4px">
+              <button id="exTacit1" type="button">Example: tacit1 legacy V0</button>
+              <button id="exUnified" type="button">Example: tacit1 unified (0x85)</button>
+              <button id="exBp1" type="button">Example: bp1 pool</button>
+              <button id="exTacit2" type="button">Example: tacit2 Address ID</button>
+              <button id="exCid" type="button">Example: CIDv1</button>
+              <button id="exStealth" type="button">Example: stealth meta</button>
+            </div>
+          </div>
+        </div>
+        <div id="qrPanel" class="qr-panel" hidden>
+          <div id="qrBox" class="qr-box" aria-live="polite"></div>
+          <div id="qrMeta" class="qr-meta"></div>
+        </div>
+      </div>
+      <div id="inspOut" class="insp"></div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-repo" href="https://github.com/src-company/tacit-bip39">https://github.com/src-company/tacit-bip39</a>
+        <p class="footer-note">Unaudited research tool. DO NOT USE THIS TOOL FOR REAL FUNDS.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Specs</h3>
+        <ul>
+          <li><a href="https://github.com/src-company/tacit-bip39/tree/main/specs">specs/</a></li>
+          <li><a href="https://github.com/src-company/tacit-bip39/blob/main/specs/ADDR.md">ADDR</a></li>
+          <li><a href="https://github.com/src-company/tacit-bip39/blob/main/specs/HD.md">HD</a></li>
+          <li><a href="https://github.com/src-company/tacit-bip39/blob/main/specs/KEYS.md">KEYS</a></li>
+          <li><a href="https://github.com/src-company/tacit-bip39/blob/main/specs/CID.md">CID</a></li>
+          <li><a href="https://github.com/src-company/tacit-bip39/blob/main/specs/V3.md">V3 (future)</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Repository</h3>
+        <ul>
+          <li><a href="https://github.com/src-company/tacit-bip39/blob/main/README.md">README</a></li>
+          <li><a href="https://github.com/src-company/tacit-bip39/blob/main/AGENTS.md">AGENTS</a></li>
+          <li><a href="https://github.com/z0r0z/tacit/tree/18df60f57215585ec21bdb00e00256c12668ec95">Upstream: z0r0z/tacit @ 18df60f</a></li>
+          <li><a href="https://iancoleman.io/bip39/">Ian Coleman BIP-39</a></li>
+          <li><a href="https://github.com/iancoleman/bip39">iancoleman/bip39</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Standards</h3>
+        <ul>
+          <li><a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">BIP-39</a></li>
+          <li><a href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki">BIP-32</a></li>
+          <li><a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki">BIP-44</a></li>
+          <li><a href="https://github.com/satoshilabs/slips/blob/master/slip-0044.md">SLIP-44</a></li>
+          <li><a href="https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki">BIP-350</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script id="starfishGlueB64" type="application/octet-stream">__STARFISH_GLUE_B64__</script>
+<script id="starfishWasmGzB64" type="application/octet-stream">__STARFISH_WASM_GZ_B64__</script>
+<div id="updateBar" class="update-bar" hidden>
+  <span>A new version is available.</span>
+  <button id="applyUpdate" type="button">Update now</button>
+</div>
+<script type="module">__APP_JS__</script>
+</body>
+</html>

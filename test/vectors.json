@@ -1,0 +1,69 @@
+{
+  "description": "Tacit BIP-39 local verification vectors. Research test vector only; never use for real funds.",
+  "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "passphrase": "",
+  "seed": "5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4",
+  "seed_passphrase_TREZOR": "c55257c360c07c72029aebc1b53c05ed0362ada38ead3e3e9efa3708e53495531f09a6987599d18264c1e1c92f2cf141630c7a3c4ab7c81b2f001698e7463b04",
+  "paths": {
+    "v1": "m/44'/74617'/0'/0'/0'",
+    "v2": "m/44'/74617'/0'/1'/0'"
+  },
+  "v1": {
+    "k": "8525901b11660aed74bcb0ec71f6f4543be46973ee8c641e5bd31112fe0eb4c8",
+    "addr03": "tacit1qqps83ssgwnwldng0zhf4nxyqtqt53d6uc5ek96twwn6wyclax8twcz6qwev3etq63rkkvhpsy3pmryz3cjavguyye2u7r2cy8lqydax7mdykq7xzpp6dmakdpu2axkvcspvpwj9htnznxchfde60fcnrl5cadmqtguljd0k",
+    "addr07": "tacit1qqrs83ssgwnwldng0zhf4nxyqtqt53d6uc5ek96twwn6wyclax8twcz6qwev3etq63rkkvhpsy3pmryz3cjavguyye2u7r2cy8lqydax7mdykq7xzpp6dmakdpu2axkvcspvpwj9htnznxchfde60fcnrl5cadmqtgpy2vltc8dh4yqf6ltum6jtykq7vggjhkk9kcceyyej8fkggxst7ehp2s74cruxc5c5q45nwcvyul0cu74253ve4yzdzhz8zvmfu8h0p72zys46rw6njarnxdgxp7wjd6hp4em7r5zqlke9738qqn083fcjvfdajxy",
+    "addr81": "tacit1qzqs83ssgwnwldng0zhf4nxyqtqt53d6uc5ek96twwn6wyclax8twcz6qwev3etq63rkkvhpsy3pmryz3cjavguyye2u7r2cy8lqydax7mdyk02syz9",
+    "addr85": "tacit1qzzs83ssgwnwldng0zhf4nxyqtqt53d6uc5ek96twwn6wyclax8twcz6qwev3etq63rkkvhpsy3pmryz3cjavguyye2u7r2cy8lqydax7mdykqj9x04urkm6jqya047daf9jtq0xyyftmtzmvvvjzver5myyrg9lvms4g02up7rv2v2q26fhvxzw0huw0242gkv6jpx3t3r3xd57rmhsl9pzg2aphdfew3enx5rql8fxats6ualp6pq0mvjlgnsqfhnc5ufx8zruhh",
+    "addr9d": "tacit1qzws83ssgwnwldng0zhf4nxyqtqt53d6uc5ek96twwn6wyclax8twcz6qwev3etq63rkkvhpsy3pmryz3cjavguyye2u7r2cy8lqydax7mdykqj9x04urkm6jqya047daf9jtq0xyyftmtzmvvvjzver5myyrg9lvms4g02up7rv2v2q26fhvxzw0huw0242gkv6jpx3t3r3xd57rmhsl9pzg2aphdfew3enx5rql8fxats6ualp6pq0mvjlgnsqfhnc5ufxzqd2x20q9eweqwqzxavgm6f9tujsuxdupqx4qn83dcls8m6wg2me6led9974ceyd7gnt3c379g0rxaffltpraxlpjd3au2uhm0srtqqzxsmc9",
+    "bp1": "bp1qfzn867pmdafqzwh6lx75je9s8nzzy4a43dkxxfpxv36djzp5zlkdc2584wqlpk9x9q9dymkrp88m788424ytxdfqng4c3cnx60pamc0js3y9wsmk5uhguen2ps0n5nw4cdwwlsaqs8akf05fcqymeu2wynq05cpwl",
+    "sp1q": "sp1qqwev3etq63rkkvhpsy3pmryz3cjavguyye2u7r2cy8lqydax7mdykq7xzpp6dmakdpu2axkvcspvpwj9htnznxchfde60fcnrl5cadmqtgfxg35s",
+    "bc1q": "bc1qgvf69t4t4cf9nd2sq3y73armhdl5z9zv2j3twq",
+    "evmAccount": {
+      "priv": "b65004b7769ce45204866dcc5971d5dcab40618616fc7490ad858a333803f10a",
+      "address": "0xd3e0cafe6dc86e6d60fec15de5ae53e0c999daba"
+    },
+    "chainHash": "101aa329e02e5d90380237588de9255f250e19bc080d504cf16e3f03ef4e42b7",
+    "pqHash": "9d7f2d297d5c648df226b8e23e2a1e337529fac23e9be19363de2b97dbe03580"
+  },
+  "v2": {
+    "r": "43c7e326c68dfbb9c9027168e7ee74859726adcfe29d26a3d67e809c2fd4484a",
+    "v2Seed": "82ba7231757038030dc2c98db7ba0561c9169d57a3b43ed3315faef476356ca9",
+    "scanPriv": "1d79037de0f5326f11487350139ab4ec9d0360cf68a452bc2c1027c48e52b26c",
+    "scanPub": "03ee1e6b7639c648f4326a2b8f06f6489205011ff5bf3d49b5da7afb8914df9782",
+    "spendSecret": "358242950 1629363847 2054013428 1250731480 1500033101 1521358505 1346324387 784848628",
+    "bindKey": "682547507 762370903 2001050715 714502831 1603371581 1928801122 439598135 1373307598",
+    "spendRand": "86707a315864d8dbfc5306a0698cd27b5e1af3e530a62fefa6218c17b81767ec",
+    "boxRoot": "96accb75b342d94ea98dbe4f286a23d8d0229f7f1690a8fbc8f51a41165c7765",
+    "box0Evm": "0xfd875c224401a538c5750ad6c6285a07c00c6b33",
+    "pqHash": "9d7f2d297d5c648df226b8e23e2a1e337529fac23e9be19363de2b97dbe03580"
+  },
+  "key07": {
+    "v1": {
+      "addr03": "tacit1qqps9xyupdmvk43ew87un0hnrmqxcdtq7vjf6mhfuhvrc4mz2ktwqhm0qdk5lnmv6yyy73yd0mccau2em5n66y5a0pyh3xfuhzwmf8g39kctxq5cns9hdj6k89clmjd77v0vqmp4vrejf8twa8jas0zhvf2edczlduk6e0c7",
+      "addr07": "tacit1qqrs9xyupdmvk43ew87un0hnrmqxcdtq7vjf6mhfuhvrc4mz2ktwqhm0qdk5lnmv6yyy73yd0mccau2em5n66y5a0pyh3xfuhzwmf8g39kctxq5cns9hdj6k89clmjd77v0vqmp4vrejf8twa8jas0zhvf2edczldupxsdkdfvdwck5vqnkn28cnyq3sxsrl7myfdwua48xq0zsc4dsrlsrlklwss3n6mv4vqkqkq8d5qrj6e6hgt34qmnmh4m8vayny376ryzlgcw47etgmm9cugrjtxwwkj6e267hm5qgc62yyyupg0j62zpafjgjz2hf",
+      "addr81": "tacit1qzqs9xyupdmvk43ew87un0hnrmqxcdtq7vjf6mhfuhvrc4mz2ktwqhm0qdk5lnmv6yyy73yd0mccau2em5n66y5a0pyh3xfuhzwmf8g39kctxjgz420",
+      "addr85": "tacit1qzzs9xyupdmvk43ew87un0hnrmqxcdtq7vjf6mhfuhvrc4mz2ktwqhm0qdk5lnmv6yyy73yd0mccau2em5n66y5a0pyh3xfuhzwmf8g39kctxqngxmx5kxhvt2xqfmf4rufjqgcrgplldjykhww6nnq83gv2kcplcplm0hgggeadk2kqtqtqrk6qpedvat59c6sdeam6ankwjfjgldpjp05v82lv45dajuwype9n88tfdv4d0ta6qyvd9zzzwq58ed9pq75emyyf75",
+      "bp1": "bp1qf5rdn2trtk94rqya5637yeqyvp5qllkeztth8dfesrc5x9tvqluqlahm5yyv7km9tq9s9spmdqqukkw46zudgxu7aawem8fyey0kseqh6xr40k26x7ew8zqujenn45kk2kh47aqzxxj3pp8q2rukjss02vszf7eaa",
+      "sp1q": "sp1qqdk5lnmv6yyy73yd0mccau2em5n66y5a0pyh3xfuhzwmf8g39kctxq5cns9hdj6k89clmjd77v0vqmp4vrejf8twa8jas0zhvf2edczldu3e6xta",
+      "bc1q": "bc1q50rtrmj2f8vl9tem8qpfw36ylw5jg9j29e5za5",
+      "evmAddress": "0x776ec1b286e605576ce43d04385b717b7ae36b4a",
+      "chainHash": "21add9a36731a66913a471d9b8da71b37d38d3012a4f4690aca882a6976b4c62"
+    },
+    "v2Seed": "0707070707070707070707070707070707070707070707070707070707070707",
+    "v2Short": "tacit2:603e6363623c602a9e82c9890ce4b162799a873fab2269c97caae4195971ad31",
+    "v2OwnerKey": "194867931f917c48650abf5d163aa3a32bbf25c35d4e416d34f114d35c1202aa",
+    "v2ScanPub": "0349aeef329bbc7c14fdc0196e7bd03e5cc7091ad57e667b7e551a41e033e0f7e0",
+    "v2SpendSecret": "114972297 679666205 2062615749 445999138 541355406 880564598 908948928 1737438543",
+    "v2BindKey": "1735529567 73867338 2110205090 931777025 565864425 1108492355 1272220913 1815691032",
+    "v2Box0Evm": "0xe4a337b2e6ee0cab4f5fe42381ada5780e12b2b0"
+  },
+  "poolV2": {
+    "rootA": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "short": "tacitp2:43db3faf797cfeb55373b4cb6ceaba2714cce5945f1e207127a4c7d3bbb44629",
+    "address": "tacitp2:015b903499a46fd916fa0418e06faf7c4613122100cb3c881e4b4f0b0322efb56f02b96543f2fdb6cf1a3dfa5e1d9dc7012b7f8acf4fa46e849b2276589c5aea85083bd91c96256325e1588d5822d5519b6b863d5f69a411f2ca3c31c4bda54f7b7720f8039d12d79896ca527c2967971751b1b28afce898936b2cb5064c57f59b1c3ba272e849a1146915392702744dcc91048dd767a53743252217f630615fcabd65f5b83fe72c3187ab4df3ca6986a3c06b3d985b5d6f936911d107877b9ef98230f52188f558733582873a6b0946149dc07743be5581dcd95d1b0222f29a2aee38928349874511c78ad46a444aadb6527eed91134a8653a6e7bf1331b4abc9af61f0ab9b7325424a6ae54c3392c2b5f4f38039366646c680d932aee524a8f2276c69771bf32497746527da556036020ca721c41a038402677a5fa2a7e8955ac3b07695a85376181b785498f319615fb17aad9182590a88a605c52a4c1a7ddac231327bf77a46d9f90bc93cce5e522e88a55f24a5529439b37b90958e5875160b6e6beb042d24658c9466b4fa3452f52c1fab7b8a3b1bb20aba3d4aa1bcdc1ed0e96a51bb160e6a541e0a29d964ababc1370d010ce80c0acae111b7b978abf35f48cbc043c68c838923bd462756a79f64768aa8eb5d9c07b638b4c9bddb624fab82e46284814a2ee8d8b2617c7c55615231b94442b4cff237830faa6e84a27a88027cac47954eeaa0ee6c534ab2867c1cac4e70300b00cb5e327f0d608e9e1a971d332212e6674171beebb9177f018051accb15f15c398714e05840a4a41fd7cb4876726788f43e17fc779ad28b91250198b891008b3f23f528dbaa75de26cf10363d8a0408a73bcbec802e54379d8f85b7325540f599bad4580e87494f90d0a45f957af3f25ba38065d4dcaeabc48ea702a11d138550a82361f768e1c1829ecb41563a3d50d85d8b9b3217d75b4a647f29fc3018d1a3e40a04e37c0d958626f6a95cb6d79251fa0a898b74cba061db363b65b414c50b7a4bb570b44a41f7313bee7471bf9210390a036598b70292817c3637269a1db4f5b7d1e15deb542aa02c13e27ca1f510b4ae795083818032d31bdef8286d120d08a76c71706698c5173e004ec589a8502892435c6948cb75aeb09b3be5cc0f99934823b7df69144c5c2ea10c1fe358cdb760bb39278c8c9b271d137c45600e68139c5ae116f4c574e051b8edc37c05c040fb434ee3179173828022694a620ca7656b7c9c3168bf5c4bf9cacfdfe9b1f502a3caa5931db5569af69b56d7a018eabfd40c4c5ee79db7ccb52eaa5091d3853eda4d3b519b3071a6c9a4373d34042a4291a91a1a11ea8cc1f54e27a0b2f8a3c3096ac691474c7f400542eb5ad9796c285b64d44097172369917b17a124bcf6f2a74f8c2bc9c3b1b67b2e4cc8ca5c112f2d6b253a8bb4c9a153a1e4c98ba0c2a194c5c6ba7c4e38cf84ab37e0f572be159725bb3fcb753d095bcad8fa43b187ada6184e604b3e74fab89147173e702ae0555ea8641ac187a153bb464323670b60790b54cc00fd26fbb311f769243101065428ce6804b248d170f6340b63ea2721ec767e4a409be072c68314240685189543c320887e9c7009467d4b7188e707a277f4814e1641997689ce745bba4c857087169a65ae477cc10b6338d0c15276aa9843ba16eab8bbb212a2ea6ccbf3b55c9bf892db1c7225d51fadd19ab00009ce7559f9b4980b68f1eb5e3d79b1c2a94a85f0b66d2305d6bd98b9c1b4c5",
+    "depositInner0": "0x6928e785518a96bfcb700b8ccb5060e57550840e7677a86984ee1135c839b02d",
+    "ipfsPreimageLength": 1278,
+    "ipfsPreimageSha256": "43db3faf797cfeb55373b4cb6ceaba2714cce5945f1e207127a4c7d3bbb44629",
+    "ipfsCid": "bafkreicd3m7266l4722vg45uznwovorhctgolfc7dyqhcj5ey7j3xncgfe"
+  }
+}
