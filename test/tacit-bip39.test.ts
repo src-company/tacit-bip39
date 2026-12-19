@@ -318,22 +318,35 @@ describe('standalone dist/PWA artifacts', () => {
     expect(html).toContain('border-left: 4px solid var(--err)')
   })
   test('manifest, icons, sw and dist outputs valid', () => {
-    const manifest = JSON.parse(readFileSync(join(ROOT, 'static/manifest.webmanifest'), 'utf8'))
+    const manifest = JSON.parse(readFileSync(join(ROOT, 'dist/manifest.webmanifest'), 'utf8'))
     expect(manifest.display).toBe('standalone')
     expect(manifest.background_color).toBe('#E8E0CC')
     expect(manifest.theme_color).toBe('#1F1C15')
     expect(manifest.icons.length).toBeGreaterThanOrEqual(2)
-    for (const f of ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'tacit-logo.svg', 'fonts/schibsted-grotesk-latin.woff2']) {
+    for (const icon of manifest.icons) {
+      expect(icon.type).toBe('image/svg+xml')
+      expect(icon.src.startsWith('data:image/svg+xml,')).toBe(true)
+    }
+    for (const f of ['index.html', 'sw.js', 'manifest.webmanifest', 'tacit-logo.svg', 'fonts/schibsted-grotesk-latin.woff2']) {
       expect(readFileSync(join(ROOT, 'dist', f)).length).toBeGreaterThan(0)
     }
-    expect(readFileSync(join(ROOT, 'static/icon-192.png')).subarray(1, 4).toString()).toBe('PNG')
-    expect(readFileSync(join(ROOT, 'static/icon-512.png')).subarray(1, 4).toString()).toBe('PNG')
+    expect(existsSync(join(ROOT, 'static/icon-192.png'))).toBe(false)
+    expect(existsSync(join(ROOT, 'static/icon-512.png'))).toBe(false)
+    const logoSvg = readFileSync(join(ROOT, 'static/tacit-logo.svg'), 'utf8')
+    expect(logoSvg).toContain('viewBox="0 0 32 32"')
+    expect(logoSvg).not.toContain('width="120"')
+    expect(html).toContain('data:image/svg+xml,')
+    expect(html).not.toContain('./icon-192.png')
+    expect(html).not.toContain('src="./tacit-logo.svg"')
+    expect(html).not.toContain('__LOGO_SVG_URI__')
     expect(existsSync(join(ROOT, 'static/art'))).toBe(false)
     expect(existsSync(join(ROOT, 'scripts/make-icons.ts'))).toBe(false)
     const sw = readFileSync(join(ROOT, 'dist/sw.js'), 'utf8')
     expect(sw).toMatch(/tacit-bip39-[0-9a-f]{12}/)
     expect(sw).not.toContain('tacit-v1.svg')
     expect(sw).not.toContain('tacit-v2.svg')
+    expect(sw).not.toContain('icon-192.png')
+    expect(sw).not.toContain('icon-512.png')
     expect(sw).toContain('SKIP_WAITING')
     expect(sw).not.toContain("addEventListener('install', (event) => {\n  self.skipWaiting()")
   })
@@ -366,9 +379,19 @@ describe('documentation layout guards', () => {
     expect(existsSync(join(ROOT, 'specs', 'EN' + 'CODER.md'))).toBe(false)
     expect(addr).not.toContain('Implementation in This Repo')
     expect(hd).not.toContain('Standalone HTML Converter')
-    expect(hd).toContain('APP.md')
     expect(cid).not.toContain('## 7. UI / Inspector')
-    expect(cid).toContain('APP.md')
+    for (const spec of ['ADDR.md', 'HD.md', 'KEYS.md', 'CID.md', 'V3.md']) {
+      const text = read(`specs/${spec}`)
+      for (const req of ['Spec:          TAC-', '## Abstract', '## Specification', '## Security Considerations', '## References']) {
+        expect(text).toContain(req)
+      }
+      for (const leak of ['APP.md', 'Inspector', '../src/', '../dist/', '../test/']) {
+        expect(text).not.toContain(leak)
+      }
+    }
+    for (const doc of ['README.md', 'AGENTS.md', 'specs/APP.md']) {
+      expect(read(doc)).not.toContain('Spec:          TAC-')
+    }
     expect(app).toContain('## 3. Inspector Modal')
     expect(app).toContain('## 4. QR Transport')
     expect(app).toContain('visible by default when the Inspector opens')
@@ -802,10 +825,10 @@ describe('storage, deployment, pool-v2 and stealth research edges', () => {
     expect(html).toContain('exStealth')
     expect(html).toContain('Pool v2')
     expect(html).toContain('tacit1-address-id')
-    expect(html).toContain('tacit-logo.svg')
+    expect(html).toContain('data:image/svg+xml,')
     expect(html).not.toContain('art/tacit-favicon.svg')
     expect(html).not.toContain('art/tacit-logo.svg')
-    expect(manifest2.icons.some((i) => i.src === './tacit-logo.svg')).toBe(true)
+    expect(manifest2.icons.every((i) => i.type === 'image/svg+xml' && i.src.startsWith('data:image/svg+xml,'))).toBe(true)
     expect(html).not.toContain('real WASM')
   })
 })

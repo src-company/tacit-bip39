@@ -58,32 +58,37 @@ const fonts: Record<string, string> = {
   '__FONT_INSTRUMENT_SERIF_400I__': fontFile('instrument-serif-400i-latin.woff2'),
   '__FONT_SCHIBSTED_GROTESK__': fontFile('schibsted-grotesk-latin.woff2'),
 }
+for (const f of ['manifest.webmanifest', 'tacit-logo.svg']) {
+  const src = join(STATIC, f)
+  if (!existsSync(src)) throw new Error(`missing static/${f}`)
+}
+const logoSvgUri = 'data:image/svg+xml,' + encodeURIComponent(readFileSync(join(STATIC, 'tacit-logo.svg'), 'utf8').trim())
 let template = readFileSync(join(ROOT, 'src/index.html'), 'utf8')
 for (const [k, v] of Object.entries(fonts)) template = template.replace(k, () => v)
 const html = template
+  .replaceAll('__LOGO_SVG_URI__', () => logoSvgUri)
   .replace('__STARFISH_GLUE_B64__', () => glue.toString('base64'))
   .replace('__STARFISH_WASM_GZ_B64__', () => wasmGz.toString('base64'))
   .replace('__APP_JS__', () => appJs.replaceAll('</script', '<\\/script'))
+const manifestOut = readFileSync(join(STATIC, 'manifest.webmanifest'), 'utf8')
+  .replaceAll('__LOGO_SVG_URI__', () => logoSvgUri)
 rmSync(DIST, { recursive: true, force: true })
 mkdirSync(DIST, { recursive: true })
 cpSync(STATIC, DIST, { recursive: true })
 writeFileSync(join(DIST, 'index.html'), html)
+writeFileSync(join(DIST, 'manifest.webmanifest'), manifestOut)
 
-for (const f of ['icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'tacit-logo.svg']) {
-  const src = join(STATIC, f)
-  if (!existsSync(src)) throw new Error(`missing static/${f}`)
-}
-const staticFiles: string[] = []
+const distFiles: string[] = []
 const walk = (dir: string) => {
   for (const name of readdirSync(dir).sort()) {
     const p = join(dir, name)
     if (statSync(p).isDirectory()) walk(p)
-    else staticFiles.push(p)
+    else distFiles.push(p)
   }
 }
-walk(STATIC)
-const swHash = createHash('sha256').update(html)
-for (const f of staticFiles) swHash.update(readFileSync(f))
+walk(DIST)
+const swHash = createHash('sha256')
+for (const f of distFiles) swHash.update(readFileSync(f))
 const swHashOut = swHash.digest('hex').slice(0, 12)
 const sw = readFileSync(join(ROOT, 'scripts/sw.template.js'), 'utf8')
   .replace('__CACHE_VERSION__', `tacit-bip39-${swHashOut}`)

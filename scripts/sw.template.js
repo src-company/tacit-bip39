@@ -4,9 +4,6 @@ const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
-  './tacit-logo.svg',
 ]
 
 self.addEventListener('install', (event) => {

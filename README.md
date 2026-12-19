@@ -59,7 +59,7 @@ See `specs/APP.md` for the full UI, Inspector, QR, PWA, and responsive specifica
 
 | Path | Description |
 |---|---|
-| `dist/` | Build output (ignored by git): single-file PWA, service worker, manifest, icons, fonts, logo |
+| `dist/` | Build output (ignored by git): single-file PWA (inlined fonts/WASM/SVG logo), service worker, and manifest |
 | `src/index.html` | HTML/CSS shell with placeholders for fonts, WASM/glue, and bundled JS |
 | `src/lib.ts` | Pure derivation, address, CID/multibase/CAR, Pool v2, and stealth primitives |
 | `src/app.ts` | UI state, tables, Inspector routing, QR/theme/PWA wiring |
@@ -67,21 +67,30 @@ See `specs/APP.md` for the full UI, Inspector, QR, PWA, and responsive specifica
 | `src/qr.ts` | Themed compact QR SVG encoder over `qr` |
 | `src/tac-codec.ts` | Standalone address codec mirror for local tests |
 | `scripts/` | Build (`build.ts`), service-worker template (`sw.template.js`), local IPFS smoke test |
-| `static/` | Official upstream `tacit-logo.svg`, PWA PNG icons, manifest, and fonts |
+| `static/` | Official upstream `tacit-logo.svg` (inlined as a data URI at build time), manifest, and fonts |
 | `vendor/` | Pinned upstream Starfish WASM/glue and Poseidon2 BLS12-381 helpers |
 | `test/` | Bun tests, fixed-seed fuzz, routing guards, and `vectors.json` for local verification |
 | `specs/` | Research specifications (see below) |
 
 ## Documentation
 
+Protocol specifications follow a BIP/ERC-style format (preamble, `Abstract`, `Motivation`, `Specification`, `Rationale`, `Test Vectors`, `Security Considerations`, `References`). Repository docs (`README.md`, `specs/APP.md`, `AGENTS.md`) follow standard guide/engineering format.
+
+### Protocol Specifications (`TAC-*`)
+
+| Spec | Contents |
+|---|---|
+| [`specs/ADDR.md`](specs/ADDR.md) | `TAC-ADDR` - Canonical address formats, HRPs, lane layouts, ENSIP-9, primitive audit, citations |
+| [`specs/HD.md`](specs/HD.md) | `TAC-HD` - BIP-39/BIP-32 all-hardened derivation profile and key-suite registry |
+| [`specs/KEYS.md`](specs/KEYS.md) | `TAC-KEYS` - Upstream key map, reuse/rotation and signing edges, pinned vectors |
+| [`specs/CID.md`](specs/CID.md) | `TAC-CID` - CIDv1, multibase/multihash, IPFS/CARv1, keystore, interop, open research |
+| [`specs/V3.md`](specs/V3.md) | `TAC-V3` - Exploratory outlook: `tacit3` CIDv1 / 5+ GB prover DAG vs native multicodec |
+
+### App and Contributor Docs
+
 | Document | Contents |
 |---|---|
-| [`specs/ADDR.md`](specs/ADDR.md) | Canonical Tacit address formats, HRPs, lane layouts, stealth meta, and citations |
-| [`specs/HD.md`](specs/HD.md) | BIP-39/BIP-32 derivation profile and key-suite registry |
-| [`specs/KEYS.md`](specs/KEYS.md) | Upstream key map, reuse/rotation and signing edges, pinned vectors |
-| [`specs/CID.md`](specs/CID.md) | CIDv1, multibase/multihash, IPFS/CARv1, keystore, interop, open research |
 | [`specs/APP.md`](specs/APP.md) | Standalone converter: tabs, Inspector, QR, PWA lifecycle, responsive rules |
-| [`specs/V3.md`](specs/V3.md) | Future research outlook: `tacit3` CIDv1 / 5+ GB prover DAG vs native multicodec |
 | [`AGENTS.md`](AGENTS.md) | Working rules, invariants, and verification checklist for agents |
 
 ## Security Notes
@@ -90,7 +99,7 @@ See `specs/APP.md` for the full UI, Inspector, QR, PWA, and responsive specifica
 - **Taproot/Ledger 2026 edge:** Ledger Bitcoin app `< 2.6.0` used biased BIP-340 nonces; repeated signatures on a reused Taproot key can leak `k`, compromising all v1 lanes. Use synthetic nonces, updated signer apps, and fresh `account'`/`index'` rotation.
 - **v2 reuse:** Starfish V2 and Pool v2 intentionally share Suite `1'` and `v2Seed`; use fresh `account'`/`index'` for independent identities. `boxRoot` is shared across deployments by design.
 - **Secret boundary:** Private keys, seeds, passphrases, `nk`, spend randomness, and deposit roots must never be CID-encoded, published, screenshotted, or pasted into third-party tools.
-- **Not included:** BIP-49/84/86 paths, arbitrary BIP-32 path UI, decoy-passphrase UX, hardware signer flows, scheme-3 PQ stealth decoding, and production IPFS pinning policy. See `specs/CID.md` §8.
+- **Not included:** BIP-49/84/86 paths, arbitrary BIP-32 path UI, decoy-passphrase UX, hardware signer flows, scheme-3 PQ stealth decoding, and production IPFS pinning policy. See `specs/CID.md` (`Rationale` / Open Research Items).
 
 ## Deployment / GitHub Pages
 

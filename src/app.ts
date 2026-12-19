@@ -196,7 +196,7 @@ function renderAlt(rows: V1Suite[] | V2Row[], family: 'v1' | 'v2'): string {
     if (!V1_ALT_VARIANTS.some(([k]) => k === altV1Variant)) altV1Variant = 'addr85'
     nav = `<div class="tabs sub alt-kinds">${V1_ALT_VARIANTS.map(([k, label]) =>
       `<button type="button" class="alt-kind-btn${k === altV1Variant ? ' active' : ''}" data-alt-v1="${k}">${esc(label)}</button>`).join('')}</div>`
-    info = `<div class="info">Tacit v1 raw payload → <code>tacit1</code> + CIDv1. <b>Digest CID</b> hashes <code>"tacit1-address-id" ‖ payload</code> (research-only; no upstream Address ID); <b>Inline CID</b> wraps the raw payload with identity multihash. Private keys are never CID-encoded (specs/CID.md).</div>`
+    info = `<div class="info">Tacit v1 raw payload → <code>tacit1</code> + CIDv1. <b>Digest CID</b> hashes <code>"tacit1-address-id" ‖ payload</code> (research-only; no upstream Address ID); <b>Inline CID</b> wraps the raw payload with identity multihash. Private keys are never CID-encoded (TAC-CID).</div>`
     body = rows.map((r, idx) => {
       const addr = r[altV1Variant]
       if (!addr) return `<tr>${cell(r.path)}<td class="dim" colspan="2">unavailable</td></tr>`
@@ -215,7 +215,7 @@ function renderAlt(rows: V1Suite[] | V2Row[], family: 'v1' | 'v2'): string {
       <button type="button" class="alt-kind-btn${isPool ? ' active' : ''}" data-alt-kind="tacitp2">Pool v2 (tacitp2)</button>
     </div>`
     const domain = isPool ? 'tacit-pool-v2-address-id' : 'tacit-v2-address-id'
-    info = `<div class="info"><strong>${label}</strong> → <code>${isPool ? 'tacitp2' : 'tacit2'}</code> + CIDv1. <b>Digest CID</b> hashes <code>"${domain}" ‖ fullAddress</code> (sha2-256 matches Address ID / keystore key); <b>Inline CID</b> wraps the 1,254B Full Address (specs/CID.md).</div>`
+    info = `<div class="info"><strong>${label}</strong> → <code>${isPool ? 'tacitp2' : 'tacit2'}</code> + CIDv1. <b>Digest CID</b> hashes <code>"${domain}" ‖ fullAddress</code> (sha2-256 matches Address ID / keystore key); <b>Inline CID</b> wraps the 1,254B Full Address (TAC-CID).</div>`
     body = rows.map((r, idx) => {
       const whole = isPool ? r.poolV2 && r.poolV2.wholeBytes : r.wholeBytes
       if (!whole) return `<tr>${cell(r.path)}<td class="dim" colspan="2">unavailable</td></tr>`
@@ -225,7 +225,7 @@ function renderAlt(rows: V1Suite[] | V2Row[], family: 'v1' | 'v2'): string {
       return `<tr>${cell(r.path)}${addrCell(shortCid, { suite: 1, idx, field: `${prefix}:cidShort`, label: `${label} Digest CID` })}${addrCell(longCid, { suite: 1, idx, field: `${prefix}:cidLong`, label: `${label} Inline CID` })}</tr>`
     }).join('')
   }
-  return `<h3>Alt Encoding · CIDv1 / multihash / multibase (research, specs/CID.md)</h3>${controls}${nav}${info}
+  return `<h3>Alt Encoding · CIDv1 / multihash / multibase (research, TAC-CID)</h3>${controls}${nav}${info}
   <table><thead><tr>
     <th>Path</th><th>Digest CID (${esc(altHash)}, ${esc(altBase)})</th><th>Inline CID (identity, ${esc(altBase)})</th>
   </tr></thead><tbody>${body}</tbody></table>`
@@ -233,7 +233,7 @@ function renderAlt(rows: V1Suite[] | V2Row[], family: 'v1' | 'v2'): string {
 function renderV2Pool(rows: V2Row[]): string {
   const c = (idx: number, field: string, label: string): RowCtx => ({ suite: 1, idx, field, label })
   return `${keyHeader('Pool v2 (tacitp2:)', 'Private Pool v2 keys visible. Never share or CID/QR encode them.')}
-  <div class="info"><strong>Pool v2 (<code>tacitp2:</code>, not <code>tacit2:</code>).</strong> Shares Suite 1' path/<code>v2Seed</code> with Starfish V2 using separate <code>tacit-pool-v2-*</code> labels (specs/HD.md §5, KEYS.md §7). Full Address = 1,254B; Address ID = <code>SHA-256("tacit-pool-v2-address-id" ‖ fullAddress)</code>.</div>
+  <div class="info"><strong>Pool v2 (<code>tacitp2:</code>, not <code>tacit2:</code>).</strong> Shares Suite 1' path/<code>v2Seed</code> with Starfish V2 using separate <code>tacit-pool-v2-*</code> labels (TAC-HD §4, TAC-KEYS §4). Full Address = 1,254B; Address ID = <code>SHA-256("tacit-pool-v2-address-id" ‖ fullAddress)</code>.</div>
   <table><thead><tr>
     <th>Path</th><th>tacitp2: Address ID (32B hash)</th><th>tacitp2: Full Address (1,254B)</th><th>nk (nullifier key)</th>
     <th>npk (note public key)</th><th>scanPub (33B secp)</th><th>ML-KEM-768 ek (1,184B)</th><th>Spend Rand</th><th>Deposit Root</th>
@@ -875,70 +875,70 @@ function inspect(): void {
     return
   }
   if (!raw) {
-    setInspMeta('No input', 'specs/ADDR.md · specs/CID.md', mode)
+    setInspMeta('No input', 'TAC-ADDR · TAC-CID', mode)
     out.innerHTML = '<div class="dim">Paste an address, CID, CAR, or EVM 0x… account · or click any value in the derived table.</div>'
     return
   }
   const drv = derivationHeader(raw)
   try {
     if (/^tacit2:/i.test(raw)) {
-      setInspMeta('Starfish V2 (tacit2: hex)', 'specs/ADDR.md §1.B', mode)
+      setInspMeta('Starfish V2 (tacit2: hex)', 'TAC-ADDR §2', mode)
       out.innerHTML = insertAfterLayers(inspectStarfish(raw), drv)
       return
     }
     if (/^tacitp2:/i.test(raw)) {
-      setInspMeta('Pool v2 (tacitp2: hex)', 'specs/ADDR.md §1.B · KEYS.md §7', mode)
+      setInspMeta('Pool v2 (tacitp2: hex)', 'TAC-ADDR §2 · TAC-KEYS §4', mode)
       out.innerHTML = insertAfterLayers(inspectPoolV2(raw), drv)
       return
     }
     if (/^tacitp2/i.test(raw)) {
-      setInspMeta('CIDv1 (tacitp2-prefixed, Pool v2)', 'specs/CID.md §2', mode)
+      setInspMeta('CIDv1 (tacitp2-prefixed, Pool v2)', 'TAC-CID §2', mode)
       out.innerHTML = insertAfterLayers(inspectCid(raw), drv)
       return
     }
     if (/^tacit2/i.test(raw)) {
-      setInspMeta('CIDv1 (tacit2-prefixed, Starfish V2)', 'specs/CID.md §2', mode)
+      setInspMeta('CIDv1 (tacit2-prefixed, Starfish V2)', 'TAC-CID §2', mode)
       out.innerHTML = insertAfterLayers(inspectCid(raw), drv)
       return
     }
     if (/^tacit1/i.test(raw) && raw[6] && raw[6] in MB_BASE_INFO) {
       try {
         cidv1Parse(mbDecode(raw.slice(6)))
-        setInspMeta('CIDv1 (tacit1-prefixed, Tacit v1)', 'specs/CID.md §2', mode)
+        setInspMeta('CIDv1 (tacit1-prefixed, Tacit v1)', 'TAC-CID §2', mode)
         out.innerHTML = insertAfterLayers(inspectCid(raw), drv)
         return
       } catch {}
     }
     if (/^car:/i.test(raw)) {
-      setInspMeta('CARv1 transport block', 'specs/CID.md §5', mode)
+      setInspMeta('CARv1 transport block', 'TAC-CID §4.2', mode)
       out.innerHTML = insertAfterLayers(inspectCar(raw), drv)
       return
     }
     if (/^(st:eth:)?(0x)?[0-9a-fA-F]{132}$/i.test(raw)) {
-      setInspMeta('ERC-5564 / ERC-6538 scheme-1 stealth meta-address', 'specs/ADDR.md §2 · ERC-5564', mode)
+      setInspMeta('ERC-5564 / ERC-6538 scheme-1 stealth meta-address', 'TAC-ADDR §3 · ERC-5564', mode)
       out.innerHTML = insertAfterLayers(inspectStealth(raw), drv)
       return
     }
     if (/^(st:eth:)?(0x)?[0-9a-fA-F]{2500}$/i.test(raw)) {
-      setInspMeta('ERC-8441 scheme-3 PQ stealth meta-address', 'specs/ADDR.md §2 · ERC-8441', mode)
+      setInspMeta('ERC-8441 scheme-3 PQ stealth meta-address', 'TAC-ADDR §3 · ERC-8441', mode)
       out.innerHTML = insertAfterLayers(inspLayers([['Standard', 'ERC-8441'], ['Scheme', '3 (PQ)', 'dim'], ['Size', '1,250B']]) + '<div class="insp-sep">Overview &amp; Integrity</div>' + inspRow('format', 'Scheme-3 post-quantum stealth meta-address (1,250 bytes)') + inspRow('note', 'Parsing/sending scheme-3 PQ one-time addresses is outside this demo; use upstream stealth-pq.js.', 'dim'), drv)
       return
     }
     if (raw[0] in MB_BASE_INFO) {
       try {
         cidv1Parse(mbDecode(raw))
-        setInspMeta('CIDv1 (bare CID)', 'specs/CID.md §2-3', mode)
+        setInspMeta('CIDv1 (bare CID)', 'TAC-CID §2-3', mode)
         out.innerHTML = insertAfterLayers(inspectCid(raw), drv)
         return
       } catch {}
     }
     if (/^0x[0-9a-fA-F]{40}$/.test(raw)) {
-      setInspMeta('EVM Account (Full Address)', 'specs/ADDR.md §3 · EIP-55', mode)
+      setInspMeta('EVM Account (Full Address)', 'TAC-HD §3 · EIP-55', mode)
       out.innerHTML = insertAfterLayers(inspectEvm(raw), drv)
       return
     }
     if (raw !== raw.toLowerCase() && raw !== raw.toUpperCase()) {
-      setInspMeta('Invalid address', 'specs/ADDR.md §1.A', mode)
+      setInspMeta('Invalid address', 'TAC-ADDR §1', mode)
       out.innerHTML = inspRow('error', 'mixed-case string · Bech32/Bech32m requires all-lowercase or all-uppercase', 'bad')
       return
     }
@@ -948,26 +948,26 @@ function inspect(): void {
     const dm = bech32m.decodeUnsafe(raw, limit)
     if (dm) {
       if (dm.prefix in POOL_HRPS) {
-        setInspMeta('Shielded Pool Full Address (Bech32m)', 'specs/ADDR.md §2 · HD.md §4.2', mode)
+        setInspMeta('Shielded Pool Full Address (Bech32m)', 'TAC-ADDR §3 · TAC-HD §3', mode)
         out.innerHTML = insertAfterLayers(inspectPool(dm), drv)
         return
       }
       if (dm.prefix in SP_HRPS) {
-        setInspMeta('BIP-352 Silent Payment Full Address', 'specs/ADDR.md §3 · BIP-352', mode)
+        setInspMeta('BIP-352 Silent Payment Full Address', 'TAC-ADDR §3 · BIP-352', mode)
         out.innerHTML = insertAfterLayers(inspectSilent(dm), drv)
         return
       }
-      setInspMeta('Tacit v1 Unified Full Address (Bech32m)', 'specs/ADDR.md §1.A · BIP-350', mode)
+      setInspMeta('Tacit v1 Unified Full Address (Bech32m)', 'TAC-ADDR §1 · BIP-350', mode)
       out.innerHTML = insertAfterLayers(inspectV1(dm), drv)
       return
     }
     const d173 = bech32.decodeUnsafe(raw, limit)
     if (d173 && ['bc', 'tb', 'bcrt'].includes(d173.prefix)) {
-      setInspMeta('Bitcoin SegWit v0 Full Address (Bech32)', 'specs/ADDR.md §3 · BIP-173', mode)
+      setInspMeta('Bitcoin SegWit v0 Full Address (Bech32)', 'TAC-ADDR §3 · BIP-173', mode)
       out.innerHTML = insertAfterLayers(inspectBtcSegwit(d173), drv)
       return
     }
-    setInspMeta('Invalid / undecodable address', 'specs/ADDR.md', mode)
+    setInspMeta('Invalid / undecodable address', 'TAC-ADDR', mode)
     out.innerHTML = d173
       ? inspRow('checksum', 'INVALID for Bech32m · decodes as Bech32 (BIP-173); tacit1/bp1/sp1q require BIP-350', 'bad')
       : inspRow('checksum', 'INVALID · not decodable (bad characters, length, or checksum)', 'bad')

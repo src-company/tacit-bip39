@@ -44,17 +44,20 @@ After source/template changes:
 
 ## Documentation Map
 
-Keep concerns separate:
+Keep protocol specs (BIP/ERC format: preamble, `Abstract`, `Motivation`, `Specification`, `Rationale`, `Test Vectors`, `Security Considerations`, `References`) strictly separate from app and contributor docs (standard guide format):
 
-- `README.md` - getting started, usage, layout, security, project status.
-- `specs/ADDR.md` - canonical Tacit address formats and citations. No repository implementation notes.
-- `specs/HD.md` - BIP-39/BIP-32 derivation profile and key-suite registry.
-- `specs/KEYS.md` - upstream key map, reuse/signing edges, pinned vectors.
-- `specs/CID.md` - CIDv1/multibase/CARv1/IPFS/keystore profile and interop.
-- `specs/APP.md` - standalone app behavior: tabs, warnings, Inspector, QR, PWA, responsive rules.
-- `specs/V3.md` - future research outlook: `tacit3` CIDv1 / 5+ GB prover DAG vs native multicodec.
+- **Docs (guide format):**
+  - `README.md` - getting started, usage, layout, security, project status.
+  - `specs/APP.md` - standalone app behavior: tabs, warnings, Inspector, QR, PWA, responsive rules.
+  - `AGENTS.md` - working rules, invariants, and verification checklist for agents.
+- **Protocol specs (BIP/ERC format, no app/UI/repo-file references):**
+  - `specs/ADDR.md` (`TAC-ADDR`) - canonical Tacit address formats, ENSIP-9, primitive audit, and canonical citations.
+  - `specs/HD.md` (`TAC-HD`) - BIP-39/BIP-32 all-hardened derivation profile and key-suite registry.
+  - `specs/KEYS.md` (`TAC-KEYS`) - upstream key map, reuse/signing edges, and pinned vectors.
+  - `specs/CID.md` (`TAC-CID`) - CIDv1/multibase/CARv1/IPFS/keystore profile and interop.
+  - `specs/V3.md` (`TAC-V3`) - exploratory outlook: `tacit3` CIDv1 / 5+ GB prover DAG vs native multicodec.
 
-Do not move app/UI content back into `ADDR.md`, `HD.md`, `KEYS.md`, or `CID.md`.
+Do not move app/UI content back into `ADDR.md`, `HD.md`, `KEYS.md`, `CID.md`, or `V3.md`.
 
 ## Invariants to Preserve
 
@@ -73,6 +76,6 @@ Do not move app/UI content back into `ADDR.md`, `HD.md`, `KEYS.md`, or `CID.md`.
 - Inspector uses Derived-row context mode vs Pasted/input mode (holding pasted Full Address in `pastedBundle` so switching to Address ID/Digest CID never loses it), with `.insp-layers` anatomy chips at top and persistent `#inspFormats` switcher beside QR (stays visible when QR closes). Routing checks `tacitp2:` hex before `tacitp2` CID-prefix. Full Address `tacit2:`/`tacitp2:` validates checksum/modulus and shows its 32B Address ID; Address ID matches current-page derived rows or `pastedBundle` and validates the Full Address.
 - CAR parsing must reject unsupported/unverifiable multihash codes.
 - Service worker updates require user approval via a top-positioned theme-aware banner; first install must not auto-reload the page. Keep all page/PWA URLs relative for GitHub Pages project-site subpaths (`/repo/`); service worker uses `./sw.js` with `{ scope: './' }`.
-- Full-bleed sticky translucent header (`position: fixed` during `html.modal-open`) with no top gap, `Tacit BIP-39` title + pill and icon controls. Official upstream `static/tacit-logo.svg` only (no extra `static/art/` or icon script). Clean footer links `specs/ADDR..V3` (no `APP.md`), README/AGENTS/upstream, and standards. Centered `.warning-hero` banner sits below Definitions. All warnings use red error styling; keep path OOR and hardened/entropy/4-layer definitions visible.
+- Full-bleed sticky translucent header (`position: fixed` during `html.modal-open`) with no top gap, `Tacit BIP-39` title + pill and icon controls. Official upstream `static/tacit-logo.svg` only, inlined as a `data:image/svg+xml` URI in `dist/index.html` and `dist/manifest.webmanifest` (no PNG icons, `static/art/`, or icon script). Clean footer links `specs/ADDR..V3` (no `APP.md`), README/AGENTS/upstream, and standards. Centered `.warning-hero` banner sits below Definitions. All warnings use red error styling; keep path OOR and hardened/entropy/4-layer definitions visible.
 - Only the theme preference is persisted in `localStorage`; seed/key material is not persisted.
-- Remaining research items are tracked in `specs/CID.md` §8.
+- Remaining research items are tracked in `specs/CID.md` (`Rationale` / Open Research Items).
